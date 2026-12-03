@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CaseCraft Pro – Text &amp; Document Converter</title>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.383.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js"></script>
+<style>
+:root{--bg:#f8f9fc;--card:#fff;--ink:#0f1b3d;--mut:#5b6478;--line:#e3e7f0;--b:#4f6cf5;--p:#8b5cf6;--ok:#12805c;--err:#c0262d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1224;--card:#161c33;--ink:#eef1fb;--mut:#a3adc8;--line:#2a3354;--b:#7b92ff;--p:#a78bfa;--ok:#4cd6a0;--err:#ff8a90}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,h3{line-height:1.15;margin:0;color:var(--ink)}a{color:inherit;text-decoration:none}
+.w{max-width:1120px;margin:0 auto;padding:0 20px}
+.g{background:linear-gradient(90deg,var(--b),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nb{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.nl{display:flex;gap:22px;align-items:center;font-size:14px;color:var(--mut)}.nl a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:12px;font:600 14px inherit;cursor:pointer;transition:.18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,108,245,.15)}.btn:focus-visible,.tab:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+.btn.p{background:linear-gradient(90deg,var(--b),var(--p));color:#fff;border:0}.btn.sm{padding:7px 11px;font-size:13px}.btn.on{border-color:var(--b);background:color-mix(in srgb,var(--b) 12%,var(--card));color:var(--b)}
+.btn svg,.tab svg{width:16px;height:16px}
+#bm{display:none;background:none;border:0;color:var(--ink);cursor:pointer}
+#mm{display:none;padding:8px 20px 16px;border-top:1px solid var(--line)}#mm a{display:block;padding:10px 0}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 40px}
+.bd{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--b);background:color-mix(in srgb,var(--b) 12%,var(--card));padding:6px 12px;border-radius:99px}
+.hero h1{font-size:clamp(34px,5vw,54px);margin:16px 0;font-weight:800}.hero p{color:var(--mut);font-size:18px;max-width:520px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.tr{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:var(--mut)}.tr span{display:flex;gap:6px;align-items:center}.tr svg{width:16px;color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(30,40,90,.07)}
+.lbl{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.pv{font:700 26px ui-monospace,monospace;padding:14px;border-radius:12px;background:var(--bg);min-height:62px;word-break:break-all}.arrow{text-align:center;margin:10px 0;color:var(--p)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tab{display:flex;gap:8px;align-items:center;white-space:nowrap;border:0;background:none;padding:11px 16px;border-radius:12px;font:600 14px inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-selected=true]{color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--card));border-bottom-color:var(--b)}
+.pan{display:none}.pan.on{display:block}
+textarea,input[type=text]{width:100%;font:15px/1.55 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;resize:vertical}
+textarea{min-height:190px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mt{margin-top:12px}
+.st{font-size:13px;color:var(--mut);margin-top:6px}
+.lw{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+#gut{width:46px;overflow:hidden;background:var(--bg);text-align:right;padding:12px 8px;font:15px/1.55 ui-monospace,monospace;color:var(--mut);height:240px;flex:none}
+#gut div.s{background:color-mix(in srgb,var(--p) 25%,transparent);color:var(--ink);font-weight:700}
+#li{border:0;border-radius:0;height:240px;white-space:pre;overflow:auto;resize:none}
+.dz{border:2px dashed var(--line);border-radius:20px;padding:36px 16px;text-align:center;cursor:pointer;transition:.18s}.dz:hover,.dz.over{border-color:var(--b);background:color-mix(in srgb,var(--b) 6%,var(--card))}
+.dz svg{width:36px;height:36px;color:var(--b)}.meta{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;font-size:13px}.meta b{background:var(--bg);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+.note{font-size:13px;color:var(--mut);background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:12px}
+sec,section{display:block}.sec{padding:64px 0}.sec h2{font-size:clamp(26px,3.4vw,36px);text-align:center;margin-bottom:10px}.sub{text-align:center;color:var(--mut);margin-bottom:34px}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.gr .card h3{font-size:17px;margin:12px 0 4px}.gr p{margin:0;color:var(--mut);font-size:14px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--b),var(--p))}.ic svg{width:20px}
+.n{font-weight:800;font-size:28px}details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}summary{font-weight:600;cursor:pointer}details p{color:var(--mut);margin:8px 0 0}
+footer{border-top:1px solid var(--line);padding:36px 0;color:var(--mut);font-size:14px}.fg{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}.fg a{display:block;margin:4px 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center}
+.t{padding:10px 16px;border-radius:12px;color:#fff;font-size:14px;font-weight:600;background:var(--ok);box-shadow:0 8px 24px rgba(0,0,0,.2)}.t.e{background:var(--err)}
+.spin{display:none;width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--b);border-radius:50%;animation:r .7s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+@media(max-width:860px){.nl{display:none}#bm{display:block}#mm.o{display:block}.hero,.cols{grid-template-columns:1fr}.gr{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.gr{grid-template-columns:1fr}.btn.hide-s span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav><div class="w nb">
+<a href="#top" class="logo" aria-label="CaseCraft Pro home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f6cf5"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="34" height="34" rx="10" fill="url(#lg)"/><text x="6" y="23" font-family="Inter,sans-serif" font-weight="800" font-size="17" fill="#fff">aA</text><path d="M24 9l3 3-3 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>CaseCraft <span class="g">Pro</span></a>
+<div class="nl"><a href="#top">Home</a><a href="#app" data-t="0">Quick Convert</a><a href="#app" data-t="1">Text Converter</a><a href="#app" data-t="3">Document Converter</a><a href="#features">Features</a><a href="#about">About</a><a class="btn p sm" href="#app">Start Converting</a></div>
+<button id="bm" aria-label="Open menu" aria-expanded="false"><i data-lucide="menu"></i></button></div>
+<div id="mm"><a href="#top">Home</a><a href="#app" data-t="0">Quick Convert</a><a href="#app" data-t="1">Text Converter</a><a href="#app" data-t="3">Document Converter</a><a href="#features">Features</a><a href="#about">About</a><a class="btn p sm" href="#app">Start Converting</a></div></nav>
+
+<main id="top">
+<section class="w hero"><div>
+<span class="bd">SMART TEXT CONVERSION TOOL</span>
+<h1>Transform Your Text. <span class="g">Simplify Your Work.</span></h1>
+<p>Convert individual words, sentences, selected lines and entire documents instantly. Everything you need in one simple workspace.</p>
+<div class="row mt"><a class="btn p" href="#app">Start Converting <i data-lucide="arrow-right"></i></a><a class="btn" href="#features">Explore Features</a></div>
+<div class="tr"><span><i data-lucide="check-circle-2"></i>Free to Use</span><span><i data-lucide="check-circle-2"></i>No Registration Required</span><span><i data-lucide="check-circle-2"></i>Privacy Focused</span></div></div>
+<div class="card" aria-label="Live conversion preview"><div class="lbl">Input</div><div class="pv">Hello World</div><div class="arrow"><i data-lucide="arrow-down"></i></div><div class="lbl">Output</div><div class="pv g" id="hv" aria-live="off">&nbsp;</div></div>
+</section>
+
+<section class="w" id="app"><div class="card">
+<div class="tabs" role="tablist" aria-label="Conversion modes">
+<button class="tab" role="tab" data-i="0"><i data-lucide="zap"></i>Quick Convert</button>
+<button class="tab" role="tab" data-i="1"><i data-lucide="type"></i>Text Converter</button>
+<button class="tab" role="tab" data-i="2"><i data-lucide="list-ordered"></i>Line Converter</button>
+<button class="tab" role="tab" data-i="3"><i data-lucide="file-text"></i>Document Converter</button></div>
+
+<div class="pan" id="p0"><div class="lbl">Your text</div><textarea id="qi" style="min-height:90px" placeholder="Type or paste your word or sentence here..." aria-label="Quick input"></textarea><div class="st" id="qs1"></div>
+<div class="row mt" id="qm"></div>
+<div class="lbl mt">Result</div><div class="card" style="padding:14px;background:var(--bg)"><div id="qo" style="white-space:pre-wrap;word-break:break-word;min-height:40px;font-weight:600"></div></div><div class="st" id="qs2"></div>
+<div class="row mt"><button class="btn p" id="qc"><i data-lucide="copy"></i>Copy Result</button><button class="btn" id="qsw"><i data-lucide="arrow-left-right"></i>Swap Text</button><button class="btn" id="qx"><i data-lucide="eraser"></i>Clear</button></div></div>
+
+<div class="pan" id="p1"><div class="row" id="tm"></div>
+<div class="cols mt"><div><div class="lbl">Input</div><textarea id="ti" placeholder="Paste or type text..." aria-label="Text input"></textarea><div class="st" id="ts1"></div></div>
+<div><div class="lbl">Output</div><textarea id="to" readonly aria-label="Text output"></textarea><div class="st" id="ts2"></div></div></div>
+<div class="row mt"><button class="btn p sm" id="tc"><i data-lucide="copy"></i>Copy Result</button><button class="btn sm" id="tu"><i data-lucide="undo-2"></i>Undo</button><button class="btn sm" id="tr"><i data-lucide="redo-2"></i>Redo</button><button class="btn sm" id="trs"><i data-lucide="rotate-ccw"></i>Reset</button><button class="btn sm" id="tx"><i data-lucide="eraser"></i>Clear</button></div>
+<div class="row mt"><button class="btn sm" data-dl="txt" data-src="to">Download TXT</button><button class="btn sm" data-dl="pdf" data-src="to">Download PDF</button><button class="btn sm" data-dl="docx" data-src="to">Download DOCX</button></div>
+<div class="note">Shortcuts: Ctrl + Enter converts with the last chosen option. Ctrl + Z / Ctrl + Shift + Z undo and redo results when you are not typing in a box.</div></div>
+
+<div class="pan" id="p2"><div class="lw"><div id="gut" aria-hidden="true"></div><textarea id="li" wrap="off" aria-label="Line editor">hello world
+good morning
+welcome home</textarea></div><div class="st" id="ls"></div>
+<div class="row mt"><label for="ln" style="font-size:14px;font-weight:600">Line numbers</label><input type="text" id="ln" placeholder="e.g. 2 or 1,3-4" style="max-width:200px" aria-label="Line numbers to convert"></div>
+<div class="note">Select text in the box, or type line numbers. Line numbers take priority. Unselected text is never changed.</div>
+<div class="row mt" id="lm"></div>
+<div class="row mt"><button class="btn sm" id="lu"><i data-lucide="undo-2"></i>Undo</button><button class="btn sm" id="lr"><i data-lucide="redo-2"></i>Redo</button><button class="btn sm" id="lc"><i data-lucide="copy"></i>Copy</button><button class="btn sm" data-dl="txt" data-src="li">Download TXT</button></div></div>
+
+<div class="pan" id="p3"><div class="dz" id="dz" tabindex="0" role="button" aria-label="Upload a document"><i data-lucide="upload-cloud"></i><h3 style="margin-top:8px">Drag and drop your document here.</h3><div>or <b class="g">browse files</b></div><div class="st">TXT, PDF, DOCX, RTF · max 10 MB · legacy .doc is not supported</div><input type="file" id="fi" hidden accept=".txt,.pdf,.docx,.rtf"></div>
+<div class="row mt"><span class="spin" id="sp"></span><span id="sl" class="st"></span></div>
+<div id="dw" style="display:none"><div class="meta" id="dm"></div>
+<div class="cols"><div><div class="lbl">Original text (editable; select part to convert only that)</div><textarea id="di" aria-label="Extracted text"></textarea><div class="st" id="ds1"></div></div><div><div class="lbl">Converted preview</div><textarea id="do" readonly aria-label="Converted preview"></textarea><div class="st" id="ds2"></div></div></div>
+<div class="row mt" id="dmo"></div>
+<div class="row mt"><button class="btn sm" id="dc"><i data-lucide="copy"></i>Copy Result</button><button class="btn sm" data-dl="txt" data-src="do">Download TXT</button><button class="btn sm" data-dl="pdf" data-src="do">Download PDF</button><button class="btn sm" data-dl="docx" data-src="do">Download DOCX</button></div></div>
+<div class="note"><b>Formatting limits:</b> text is extracted in your browser. Fonts, tables, images and layout are <b>not</b> carried into the converted file, which is a new plain-text document. Your original file is never changed. PDFs that are scans (images) have no extractable text. The PDF export uses a Latin font, so some non-Latin scripts may not display.</div></div>
+</div></section>
+
+<section class="sec w" id="features"><h2>Everything you need, nothing you don’t</h2><p class="sub">Six focused tools in one clean workspace.</p><div class="gr">
+<div class="card"><div class="ic"><i data-lucide="zap"></i></div><h3>Instant Text Conversion</h3><p>Results appear as you type, no refresh.</p></div>
+<div class="card"><div class="ic"><i data-lucide="text-cursor"></i></div><h3>Quick Word Conversion</h3><p>Fix a word, sentence or short paragraph in seconds.</p></div>
+<div class="card"><div class="ic"><i data-lucide="list-ordered"></i></div><h3>Specific Line Conversion</h3><p>Convert chosen lines or selections only.</p></div>
+<div class="card"><div class="ic"><i data-lucide="upload-cloud"></i></div><h3>Document Upload</h3><p>Drop a file, edit its text, convert and download.</p></div>
+<div class="card"><div class="ic"><i data-lucide="files"></i></div><h3>Multiple File Formats</h3><p>TXT, PDF, DOCX and RTF in; TXT, PDF and DOCX out.</p></div>
+<div class="card"><div class="ic"><i data-lucide="shield-check"></i></div><h3>Privacy Protection</h3><p>Everything is processed in your browser.</p></div></div></section>
+
+<section class="sec w"><h2>How it works</h2><p class="sub">Three steps, no sign-up.</p><div class="gr">
+<div class="card"><div class="n g">1</div><h3>Enter or upload your text</h3></div><div class="card"><div class="n g">2</div><h3>Choose your conversion type</h3></div><div class="card"><div class="n g">3</div><h3>Copy or download your result</h3></div></div></section>
+
+<section class="sec w" id="about"><h2>Why CaseCraft Pro?</h2><p class="sub">Simple, fast and private.</p><div class="gr">
+<div class="card"><h3>Easy to use</h3><p>A clean interface that needs no learning.</p></div><div class="card"><h3>Fast conversion</h3><p>Runs locally, so results are immediate.</p></div><div class="card"><h3>No account required</h3><p>Open the page and start.</p></div>
+<div class="card"><h3>Privacy-focused processing</h3><p>Your text and files are not uploaded or stored by this tool.</p></div><div class="card"><h3>Mobile-friendly design</h3><p>Layouts adapt to phones and tablets.</p></div><div class="card"><h3>Multiple conversion options</h3><p>Six case styles across four modes.</p></div></div></section>
+
+<section class="sec w" style="max-width:760px"><h2>FAQ</h2><p class="sub">Quick answers.</p>
+<details><summary>Is CaseCraft free?</summary><p>Yes, it is free to use.</p></details>
+<details><summary>Do I need to register?</summary><p>No account or sign-up is needed.</p></details>
+<details><summary>Can I convert PDF files?</summary><p>Yes, text-based PDFs can be uploaded; the converted result downloads as a new text-only PDF, TXT or DOCX. Scanned PDFs without a text layer cannot be read.</p></details>
+<details><summary>Can I convert only selected lines?</summary><p>Yes. Use the Line Converter, or select text in the Document Converter.</p></details>
+<details><summary>Are uploaded files stored?</summary><p>No. Files are read in your browser and are not sent to a server or saved by this page. Closing the tab clears everything.</p></details>
+<details><summary>Can I use CaseCraft on mobile?</summary><p>Yes, the layout adapts to small screens.</p></details></section>
+</main>
+<footer><div class="w fg"><div style="max-width:320px"><div class="logo" style="color:var(--ink)">CaseCraft <span class="g">Pro</span></div><p>Convert text and documents between letter cases, privately in your browser.</p></div><div><a href="#app">Quick Convert</a><a href="#features">Features</a><a href="#about">About</a></div><div><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Use</a><a href="#contact">Contact</a></div></div>
+<div class="w" style="margin-top:20px;font-size:13px"><span id="privacy">Privacy: text and files are processed locally and are not stored.</span> <span id="terms">Terms: provided as is, without warranty.</span> <span id="contact">Contact: details to be added by the site owner.</span></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const MODES=[['upper','UPPERCASE'],['lower','lowercase'],['sentence','Sentence case'],['title','Title Case'],['cap','Capitalize Each Word'],['toggle','tOGGLE cASE']];
+const SMALL=new Set('a an and as at but by for in nor of on or the to up via with'.split(' '));
+const up=c=>c.toUpperCase();
+function conv(m,s){switch(m){
+case'upper':return s.toUpperCase();case'lower':return s.toLowerCase();
+case'sentence':return s.toLowerCase().replace(/(^\s*|[.!?]\s+|\n\s*)(\p{L})/gu,(a,b,c)=>b+up(c));
+case'cap':return s.toLowerCase().replace(/(^|[^\p{L}\p{N}'’])(\p{L})/gu,(a,b,c)=>b+up(c));
+case'title':return s.toLowerCase().replace(/\p{L}[\p{L}\p{N}'’]*/gu,(w,i)=>i>0&&SMALL.has(w)?w:up(w[0])+w.slice(1));
+case'toggle':return [...s].map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join('');}return s}
+function toast(msg,err){const t=document.createElement('div');t.className='t'+(err?' e':'');t.textContent=msg;$('#toast').append(t);setTimeout(()=>t.remove(),2600)}
+const stat=s=>`${s.length} characters · ${(s.trim().match(/\S+/g)||[]).length} words · ${s?s.split('\n').length:0} lines`;
+async function copy(s){if(!s)return toast('Nothing to copy',1);try{await navigator.clipboard.writeText(s);toast('Copied to clipboard')}catch(e){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy');toast('Copied to clipboard')}catch(_){toast('Copy failed. Select the text and copy manually.',1)}t.remove()}}
+function modeBar(el,cb,def){const bs=MODES.map(([k,l])=>{const b=document.createElement('button');b.className='btn sm';b.textContent=l;b.onclick=()=>{bs.forEach(x=>x.classList.remove('on'));b.classList.add('on');el.dataset.m=k;cb(k)};b.dataset.k=k;el.append(b);return b});if(def){el.dataset.m=def;bs[0].classList.add('on')}return bs}
+let cur=0;
+function tab(i){cur=i;$$('.tab').forEach((t,j)=>t.setAttribute('aria-selected',j==i));$$('.pan').forEach((p,j)=>p.classList.toggle('on',j==i))}
+$$('.tab').forEach(t=>t.onclick=()=>tab(+t.dataset.i));tab(0);
+$$('[data-t]').forEach(a=>a.addEventListener('click',()=>{tab(+a.dataset.t);$('#mm').classList.remove('o')}));
+$('#bm').onclick=()=>{const o=$('#mm').classList.toggle('o');$('#bm').setAttribute('aria-expanded',o)};
+$$('#mm a').forEach(a=>a.addEventListener('click',()=>$('#mm').classList.remove('o')));
+
+/* Quick */
+let qm='upper';const qmb=modeBar($('#qm'),k=>{qm=k;q()},'upper');
+function q(){const v=$('#qi').value;$('#qo').textContent=conv(qm,v);$('#qs1').textContent='Input: '+stat(v);$('#qs2').textContent='Result: '+stat(conv(qm,v))}
+$('#qi').oninput=q;$('#qc').onclick=()=>copy($('#qo').textContent);
+$('#qsw').onclick=()=>{const o=$('#qo').textContent;if(!o)return toast('Nothing to swap',1);$('#qi').value=o;q();toast('Result moved to input')};
+$('#qx').onclick=()=>{$('#qi').value='';q();$('#qi').focus()};q();
+
+/* Text */
+let tmo='upper',hist=[''],hi=0;
+modeBar($('#tm'),k=>{tmo=k;runT()},'upper');
+function setO(v,push){$('#to').value=v;if(push){hist=hist.slice(0,hi+1);hist.push(v);hi=hist.length-1}ts()}
+function ts(){$('#ts1').textContent=stat($('#ti').value);$('#ts2').textContent=stat($('#to').value)}
+function runT(){const v=$('#ti').value;if(!v)return toast('Enter some text first',1);setO(conv(tmo,v),1)}
+$('#ti').oninput=ts;
+$('#tu').onclick=()=>{if(hi>0){hi--;setO(hist[hi])}else toast('Nothing to undo',1)};
+$('#tr').onclick=()=>{if(hi<hist.length-1){hi++;setO(hist[hi])}else toast('Nothing to redo',1)};
+$('#trs').onclick=()=>{$('#ti').value='';hist=[''];hi=0;setO('');toast('Workspace reset')};
+$('#tx').onclick=()=>{$('#ti').value='';setO('',1)};$('#tc').onclick=()=>copy($('#to').value);ts();
+document.addEventListener('keydown',e=>{if(cur!==1||!(e.ctrlKey||e.metaKey))return;
+if(e.key==='Enter'){e.preventDefault();runT()}
+else if(e.key.toLowerCase()==='z'&&!/TEXTAREA|INPUT/.test(document.activeElement.tagName)){e.preventDefault();(e.shiftKey?$('#tr'):$('#tu')).click()}});
+
+/* Lines */
+let lh=[$('#li').value],lx=0;const li=$('#li');
+function parseL(s,max){const set=new Set();for(const part of s.split(',')){const p=part.trim();if(!p)continue;const m=p.match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw new Error(`“${p}” is not a valid line number or range`);const a=+m[1],b=m[2]?+m[2]:a;if(a<1||b<a||b>max)throw new Error(`Line ${b>max?b:a} is outside 1–${max}`);for(let i=a;i<=b;i++)set.add(i)}return set}
+function gut(){const v=li.value,n=v.split('\n').length;let sel=new Set();try{sel=parseL($('#ln').value,n)}catch(e){}
+if(!sel.size&&li.selectionStart!==li.selectionEnd){const a=v.slice(0,li.selectionStart).split('\n').length,b=v.slice(0,li.selectionEnd).split('\n').length;for(let i=a;i<=b;i++)sel.add(i)}
+$('#gut').innerHTML=Array.from({length:n},(_,i)=>`<div${sel.has(i+1)?' class="s"':''}>${i+1}</div>`).join('');$('#gut').scrollTop=li.scrollTop;$('#ls').textContent=stat(v)}
+['input','select','keyup','mouseup','scroll','focus'].forEach(ev=>li.addEventListener(ev,gut));document.addEventListener('selectionchange',()=>{if(document.activeElement===li)gut()});$('#ln').oninput=gut;
+li.addEventListener('input',()=>{lh=lh.slice(0,lx+1);lh.push(li.value);lx=lh.length-1});
+function applyL(k){const v=li.value,lines=v.split('\n'),spec=$('#ln').value.trim();
+if(spec){let set;try{set=parseL(spec,lines.length)}catch(e){return toast(e.message,1)}
+li.value=lines.map((l,i)=>set.has(i+1)?conv(k,l):l).join('\n')}
+else{const s=li.selectionStart,e=li.selectionEnd;if(s===e)return toast('Select some text or enter line numbers first',1);li.value=v.slice(0,s)+conv(k,v.slice(s,e))+v.slice(e);li.setSelectionRange(s,e)}
+lh=lh.slice(0,lx+1);lh.push(li.value);lx=lh.length-1;gut();toast('Converted to '+MODES.find(m=>m[0]==k)[1])}
+modeBar($('#lm'),applyL);
+$('#lu').onclick=()=>{if(lx>0){lx--;li.value=lh[lx];gut()}else toast('Nothing to undo',1)};
+$('#lr').onclick=()=>{if(lx<lh.length-1){lx++;li.value=lh[lx];gut()}else toast('Nothing to redo',1)};
+$('#lc').onclick=()=>copy(li.value);gut();
+
+/* Documents */
+let orig='',dm='upper',dname='document';const MAX=10*1048576;
+modeBar($('#dmo'),k=>{dm=k;dRun()},'upper');
+const rtf=s=>{let t=s;for(let i=0;i<6;i++)t=t.replace(/\{\\\*[^{}]*\}|\{\\(?:fonttbl|colortbl|stylesheet|info)[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g,'');
+return t.replace(/\\par[d]?/g,'\n').replace(/\\line/g,'\n').replace(/\\tab/g,'\t').replace(/\\'([0-9a-f]{2})/gi,(m,h)=>String.fromCharCode(parseInt(h,16))).replace(/\\u(-?\d+)\??/g,(m,n)=>String.fromCharCode(n<0?+n+65536:+n)).replace(/\\[a-zA-Z]+-?\d* ?/g,'').replace(/\\([\\{}])/g,'$1').replace(/[{}]/g,'').replace(/\n{3,}/g,'\n\n').trim()};
+async function pdfText(buf){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:buf}).promise;let out=[];
+for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();let y=null,line='';for(const it of c.items){const yy=it.transform[5];if(y!==null&&Math.abs(yy-y)>2){out.push(line);line=''}line+=it.str;y=yy}out.push(line,'')}return out.join('\n').trim()}
+function busy(b,msg){$('#sp').style.display=b?'inline-block':'none';$('#sl').textContent=msg||''}
+async function load(f){if(!f)return;const ext=(f.name.split('.').pop()||'').toLowerCase();
+if(ext==='doc')return toast('Legacy .doc files are not supported. Save as .docx or .rtf in Word and try again.',1);
+if(!['txt','pdf','docx','rtf'].includes(ext))return toast('Unsupported file type “.'+ext+'”. Use TXT, PDF, DOCX or RTF.',1);
+if(f.size>MAX)return toast('File is larger than 10 MB',1);
+busy(1,'Reading '+f.name+'…');
+try{let t;if(ext==='txt')t=await f.text();else if(ext==='rtf')t=rtf(await f.text());
+else if(ext==='docx')t=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+else{t=await pdfText(await f.arrayBuffer());if(!t.trim())throw new Error('No text found. This PDF may be a scan or image.')}
+dname=f.name.replace(/\.[^.]+$/,'');$('#di').value=t;$('#dw').style.display='block';
+$('#dm').innerHTML='';[['Name',f.name],['Size',(f.size/1024).toFixed(1)+' KB'],['Type',ext.toUpperCase()]].forEach(([k,v])=>{const b=document.createElement('b');b.textContent=k+': '+v;$('#dm').append(b)});
+dRun();toast('Text extracted from '+f.name)}catch(e){toast('Could not read file: '+e.message,1)}busy(0)}
+function dRun(){const el=$('#di'),v=el.value,s=el.selectionStart,e=el.selectionEnd;$('#do').value=(s!==e&&document.activeElement===el)?v.slice(0,s)+conv(dm,v.slice(s,e))+v.slice(e):conv(dm,v);$('#ds1').textContent=stat(v);$('#ds2').textContent=stat($('#do').value)}
+$('#di').oninput=dRun;$('#dc').onclick=()=>copy($('#do').value);
+const fi=$('#fi'),dz=$('#dz');dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click()}};
+fi.onchange=()=>{load(fi.files[0]);fi.value=''};
+['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>load(e.dataTransfer.files[0]));
+/* Note: converting a selection needs focus in the box; clicking a mode button blurs it, so remember the last selection */
+let ls=[0,0];$('#di').addEventListener('select',()=>ls=[$('#di').selectionStart,$('#di').selectionEnd]);$('#di').addEventListener('input',()=>ls=[0,0]);
+dRun=(function(o){return function(){const el=$('#di'),v=el.value,[s,e]=ls;const part=s!==e&&e<=v.length;$('#do').value=part?v.slice(0,s)+conv(dm,v.slice(s,e))+v.slice(e):conv(dm,v);$('#ds1').textContent=stat(v);$('#ds2').textContent=stat($('#do').value)}})();
+$('#di').oninput=()=>{ls=[0,0];dRun()};
+
+/* Downloads */
+async function dl(kind,text){if(!text.trim())return toast('Nothing to download yet',1);const base=(cur===3?dname:'casecraft')+'-converted';let blob;
+try{if(kind==='txt')blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+else if(kind==='pdf'){const d=new jspdf.jsPDF();let y=16;for(const l of d.splitTextToSize(text,178)){if(y>282){d.addPage();y=16}d.text(l,16,y);y+=6}blob=d.output('blob')}
+else{const{Document,Packer,Paragraph,TextRun}=docx;blob=await Packer.toBlob(new Document({sections:[{children:text.split('\n').map(l=>new Paragraph({children:[new TextRun(l)]}))}]}))}
+const name=base+'.'+kind;let D=null;try{D=window.claude&&await claude.use('downloads')}catch(_){}
+if(D)await D.save({filename:name,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+toast('Download ready: '+name)}catch(e){if(e&&e.code==='declined')return;toast('Download failed: '+(e.message||e.code),1)}}
+$$('[data-dl]').forEach(b=>b.onclick=()=>dl(b.dataset.dl,$('#'+b.dataset.src).value));
+
+/* Hero animation */
+(function(){const el=$('#hv'),src='Hello World',out=src.toUpperCase();let i=0;setInterval(()=>{i=(i+1)%(src.length+6);el.textContent=i>src.length?out:out.slice(0,i)+src.slice(i)||'\u00a0'},220)})();
+lucide.createIcons();
+</script></body></html>
